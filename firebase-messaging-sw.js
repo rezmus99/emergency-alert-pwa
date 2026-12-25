@@ -6,11 +6,11 @@ importScripts("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js
 importScripts("https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js");
 
 firebase.initializeApp({
-  apiKey: "REPLACE_WITH_API_KEY",
-  authDomain: "REPLACE_WITH_PROJECT.firebaseapp.com",
-  projectId: "REPLACE_WITH_PROJECT_ID",
-  messagingSenderId: "REPLACE_WITH_SENDER_ID",
-  appId: "REPLACE_WITH_APP_ID"
+  apiKey: "AIzaSyC0RH2_hpFu2aolVjKl2925Q9CIuJJ9Qpk",
+  authDomain: "emergency-alert-pwa.firebaseapp.com",
+  projectId: "emergency-alert-pwa",
+  messagingSenderId: "33546371138",
+  appId: "1:33546371138:web:0d1e9287b74526a60d6ddb"
 });
 const messaging=firebase.messaging();
 
