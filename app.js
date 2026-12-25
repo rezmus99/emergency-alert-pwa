@@ -18,16 +18,30 @@ let holdTimer = null, holdTriggered = false, audioContext = null, sirenTimer = n
 const toast = message => { const el=$("toast"); el.textContent=message; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),3200); };
 const msg = (id, text) => { $(id).textContent=text; };
 const safe = value => String(value ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fnUrl = `https://${firebaseConfig.region || "us-central1"}-${firebaseConfig.projectId}.cloudfunctions.net`;
+const WORKER_URL = "https://emergency-alert-api.rez99bit.workers.dev";
 
 async function callFunction(name, data) {
+  if (!currentUser) throw new Error("Please sign in first.");
+
   const token = await currentUser.getIdToken();
-  const response = await fetch(`${fnUrl}/${name}`, {
-    method:"POST", headers:{"Content-Type":"application/json","Authorization":`Bearer ${token}`},
-    body:JSON.stringify(data)
+
+  const response = await fetch(`${WORKER_URL}/${name}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    },
+    body: JSON.stringify(data)
   });
-  const result = await response.json().catch(()=>({}));
-  if (!response.ok) throw new Error(result.error || result.message || `Request failed (${response.status})`);
+
+  const result = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(
+      result.error || result.message || `Request failed (${response.status})`
+    );
+  }
+
   return result;
 }
 
