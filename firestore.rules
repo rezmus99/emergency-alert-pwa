@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function self(uid) { return signedIn() && request.auth.uid == uid; }
+
+    match /users/{uid} {
+      allow read: if self(uid);
+      // Profile writes are restricted to trusted Cloud Functions.
+      allow write: if false;
+
+      match /contacts/{contactUid} {
+        allow read: if self(uid);
+        allow write: if false;
+      }
+      match /tokens/{tokenId} {
+        allow read, write: if false;
+      }
+    }
+
+    match /usernames/{username} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /alerts/{alertId} {
+      allow read: if signedIn() &&
+        (resource.data.senderUid == request.auth.uid ||
+         request.auth.uid in resource.data.recipientUids);
+      allow write: if false;
+
+      match /responses/{uid} {
+        allow read: if signedIn() &&
+          (request.auth.uid == uid ||
+           get(/databases/$(database)/documents/alerts/$(alertId)).data.senderUid == request.auth.uid);
+        allow write: if false;
+      }
+    }
+  }
+}

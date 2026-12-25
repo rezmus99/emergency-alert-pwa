@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="A consent-based emergency contact alert app.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Emergency Alert</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">✚</span><span>Emergency Alert</span></div>
+    <span id="connectionState" class="status-pill">Connecting</span>
+  </header>
+
+  <main class="shell">
+    <section id="authPanel" class="panel auth-panel">
+      <div class="eyebrow">PERSONAL SAFETY NETWORK</div>
+      <h1>Stay connected.<br><span>Get help faster.</span></h1>
+      <p class="muted">Sign in or create an account to build your trusted emergency contact network.</p>
+      <label>Email<input id="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters"></label>
+      <div class="button-row">
+        <button id="signInBtn" class="button primary">Sign in</button>
+        <button id="registerBtn" class="button secondary">Create account</button>
+      </div>
+      <p id="authMessage" class="small-message" aria-live="polite"></p>
+    </section>
+
+    <section id="appPanel" hidden>
+      <section class="welcome-row">
+        <div><div class="eyebrow">YOUR SAFETY DASHBOARD</div><h1>Hello, <span id="displayName">there</span></h1><p class="muted">Your trusted contacts are one tap away.</p></div>
+        <button id="signOutBtn" class="button ghost">Sign out</button>
+      </section>
+
+      <section class="sos-card">
+        <div class="sos-copy">
+          <div class="eyebrow light">EMERGENCY BROADCAST</div>
+          <h2>Need help now?</h2>
+          <p>Send an alert and your current location to all mutually approved contacts.</p>
+        </div>
+        <button id="sosBtn" class="sos-button" aria-label="Send emergency alert"><span> SOS </span><small>HOLD TO ALERT</small></button>
+        <p class="sos-note">Use only for genuine emergencies. This app does not contact emergency services.</p>
+      </section>
+
+      <div class="content-grid">
+        <section class="panel">
+          <div class="section-heading"><div><div class="eyebrow">TRUSTED NETWORK</div><h2>Emergency contacts</h2></div></div>
+          <div class="inline-form"><input id="contactUsername" placeholder="Enter exact username" autocomplete="off"><button id="requestContactBtn" class="button primary">Request</button></div>
+          <p id="contactMessage" class="small-message" aria-live="polite"></p>
+          <h3 class="subheading">Incoming requests</h3><div id="incomingRequests" class="item-list"><p class="muted">No requests yet.</p></div>
+          <h3 class="subheading">Approved contacts</h3><div id="approvedContacts" class="item-list"><p class="muted">No approved contacts yet.</p></div>
+        </section>
+
+        <section class="panel">
+          <div class="eyebrow">ALERT SETTINGS</div><h2>Custom alert sound</h2>
+          <p class="muted">Upload an audio file for playback while the app is open. Background notifications use your device's notification sound.</p>
+          <label class="upload-control">Choose audio file<input id="soundFile" type="file" accept="audio/*"></label>
+          <div class="button-row"><button id="previewSoundBtn" class="button secondary" disabled>Preview</button><button id="removeSoundBtn" class="button ghost" disabled>Remove</button></div>
+          <p id="soundMessage" class="small-message" aria-live="polite"></p>
+          <audio id="alertAudio" loop></audio>
+          <hr>
+          <div class="eyebrow">PUSH NOTIFICATIONS</div><h2>Enable alerts</h2>
+          <p class="muted">Allow notifications and register this device to receive emergency alerts.</p>
+          <button id="enablePushBtn" class="button secondary">Enable notifications</button>
+          <p id="pushMessage" class="small-message" aria-live="polite"></p>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="section-heading"><div><div class="eyebrow">LIVE ACTIVITY</div><h2>Recent emergency alerts</h2></div></div>
+        <div id="alertsList" class="item-list"><p class="muted">No alerts yet.</p></div>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
