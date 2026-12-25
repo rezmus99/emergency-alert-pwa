@@ -6,17 +6,14 @@ import {
   getFirestore, doc, setDoc, getDoc, getDocs, collection, query, where, onSnapshot,
   serverTimestamp, addDoc, orderBy, limit, updateDoc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import {
-  getStorage, ref, uploadBytes, getDownloadURL, deleteObject
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 import { getMessaging, getToken, isSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 import { firebaseConfig, vapidKey } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app), db = getFirestore(app), storage = getStorage(app);
+const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 let currentUser = null, currentProfile = null, contactsUnsub = null, alertsUnsub = null;
-let customSoundUrl = null, holdTimer = null, holdTriggered = false;
+let holdTimer = null, holdTriggered = false, audioContext = null, sirenTimer = null;
 
 const toast = message => { const el=$("toast"); el.textContent=message; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),3200); };
 const msg = (id, text) => { $(id).textContent=text; };
@@ -38,10 +35,8 @@ async function loadProfile() {
   const snap = await getDoc(doc(db,"users",currentUser.uid));
   currentProfile = snap.exists() ? snap.data() : {};
   $("displayName").textContent = currentProfile.displayName || currentUser.email.split("@")[0];
-  customSoundUrl = currentProfile.customSoundUrl || null;
-  $("previewSoundBtn").disabled = !customSoundUrl;
-  $("removeSoundBtn").disabled = !customSoundUrl;
-  if (customSoundUrl) $("alertAudio").src = customSoundUrl;
+  $("previewSoundBtn").disabled = false;
+  $("removeSoundBtn").disabled = true;
 }
 
 async function createProfile(user, username, displayName) {
@@ -127,22 +122,43 @@ async function enablePush() {
 }
 $("enablePushBtn").onclick=async()=>{try{await enablePush();}catch(e){msg("pushMessage",e.message);}};
 
-$("soundFile").onchange=async e=>{
-  const file=e.target.files?.[0];if(!file)return;
-  if(!file.type.startsWith("audio/")){msg("soundMessage","Please select an audio file.");return;}
-  if(file.size>5*1024*1024){msg("soundMessage","Audio must be 5 MB or smaller.");return;}
-  try{
-    const path=`custom-sounds/${currentUser.uid}/alert-${Date.now()}`;
-    const fileRef=ref(storage,path);await uploadBytes(fileRef,file,{contentType:file.type});
-    const url=await getDownloadURL(fileRef);
-    await callFunction("saveSound",{path,url});
-    customSoundUrl=url;$("alertAudio").src=url;$("previewSoundBtn").disabled=false;$("removeSoundBtn").disabled=false;
-    msg("soundMessage","Custom sound saved.");
-  }catch(err){msg("soundMessage",err.message);}
-};
-$("previewSoundBtn").onclick=async()=>{try{await $("alertAudio").play();}catch(e){toast("Tap again to allow audio playback.");}};
-$("removeSoundBtn").onclick=async()=>{try{await callFunction("removeSound",{});customSoundUrl=null;$("alertAudio").removeAttribute("src");$("previewSoundBtn").disabled=true;$("removeSoundBtn").disabled=true;msg("soundMessage","Custom sound removed.");}catch(e){msg("soundMessage",e.message);}};
-
+function stopSiren() {
+  if (sirenTimer) clearInterval(sirenTimer);
+  sirenTimer = null;
+  if (audioContext) {
+    audioContext.close().catch(()=>{});
+    audioContext = null;
+  }
+}
+async function playSiren() {
+  stopSiren();
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) throw new Error("Audio playback is not supported by this browser.");
+  audioContext = new AudioContextClass();
+  await audioContext.resume();
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  oscillator.type = "sawtooth";
+  oscillator.frequency.value = 740;
+  gain.gain.value = 0.055;
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+  oscillator.start();
+  let high = true;
+  sirenTimer = setInterval(() => {
+    if (!audioContext) return;
+    oscillator.frequency.setTargetAtTime(high ? 1040 : 620, audioContext.currentTime, 0.08);
+    high = !high;
+  }, 520);
+  setTimeout(() => {
+    if (audioContext) {
+      oscillator.stop();
+      stopSiren();
+    }
+  }, 12000);
+}
+$("previewSoundBtn").onclick=async()=>{try{await playSiren();}catch(e){toast(e.message);}};
+$("removeSoundBtn").disabled=true;
 async function getLocation() {
   if(!navigator.geolocation)return null;
   return new Promise(resolve=>navigator.geolocation.getCurrentPosition(
@@ -156,7 +172,7 @@ async function sendSOS() {
     const location=await getLocation();
     const result=await callFunction("sendEmergencyAlert",{location,message:"I NEED HELP. Please contact me immediately."});
     toast(`Emergency alert sent to ${result.sentCount||0} contact(s).`);
-    if(customSoundUrl){$("alertAudio").currentTime=0;$("alertAudio").play().catch(()=>{});}
+    try { await playSiren(); } catch (soundError) { console.warn("Siren playback unavailable:", soundError); }
   } catch(e){toast(`Alert could not be sent: ${e.message}`);}
   finally{$("sosBtn").disabled=false;}
 }

@@ -57,12 +57,10 @@
         </section>
 
         <section class="panel">
-          <div class="eyebrow">ALERT SETTINGS</div><h2>Custom alert sound</h2>
-          <p class="muted">Upload an audio file for playback while the app is open. Background notifications use your device's notification sound.</p>
-          <label class="upload-control">Choose audio file<input id="soundFile" type="file" accept="audio/*"></label>
-          <div class="button-row"><button id="previewSoundBtn" class="button secondary" disabled>Preview</button><button id="removeSoundBtn" class="button ghost" disabled>Remove</button></div>
-          <p id="soundMessage" class="small-message" aria-live="polite"></p>
-          <audio id="alertAudio" loop></audio>
+          <div class="eyebrow">ALERT SETTINGS</div><h2>Built-in emergency siren</h2>
+          <p class="muted">A siren is generated directly by your device. No audio upload, Firebase Storage or paid storage plan is needed. It plays when the app is open and browser audio is permitted.</p>
+          <div class="button-row"><button id="previewSoundBtn" class="button secondary">Preview siren</button><button id="removeSoundBtn" class="button ghost" disabled>Not available</button></div>
+          <p class="small-message">Background push alerts use the device's notification sound, controlled by its settings.</p>
           <hr>
           <div class="eyebrow">PUSH NOTIFICATIONS</div><h2>Enable alerts</h2>
           <p class="muted">Allow notifications and register this device to receive emergency alerts.</p>

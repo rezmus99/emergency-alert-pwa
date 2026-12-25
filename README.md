@@ -10,7 +10,7 @@ Installable web app starter for a consent-based emergency contact network.
 - Push notifications through Firebase Cloud Messaging (FCM)
 - GPS location attached to an alert when permission is granted
 - In-app response actions: "I'm coming" and "Call me"
-- Custom sound upload to Firebase Storage for playback while the app is open
+- Built-in generated emergency siren for playback while the app is open
 - Installable PWA shell and service worker
 
 ## Important limitations
@@ -33,7 +33,7 @@ This is a development starter, not a certified emergency-response system.
 ## 2. Configure frontend
 Copy `public/firebase-config.example.js` to `public/firebase-config.js` and fill in the Firebase web config and VAPID key.
 
-Firebase web config is not an Admin secret, but secure all data with the included Firestore and Storage rules.
+Firebase web config is not an Admin secret, but secure all data with the included Firestore and Storage rules (not used in this version).
 
 ## 3. Configure backend
 From the project root:
@@ -57,7 +57,7 @@ cd ..
 Deploy:
 
 ```bash
-firebase deploy --only firestore:rules,storage,functions
+firebase deploy --only firestore:rules,functions
 ```
 
 ## 4. GitHub Pages hosting
@@ -89,3 +89,7 @@ Mutual approval is enforced in the callable function: both users must have accep
 
 ## Before real-world use
 Add abuse reporting, rate limiting, account recovery, phone verification, privacy/retention policy, contact revocation, alert cancellation, delivery receipts, monitoring, penetration testing, and end-to-end testing on real Android/iOS devices. Review legal/privacy requirements for your deployment.
+
+
+## Free-first sound configuration
+This version removes Firebase Storage and all audio-upload endpoints. The emergency siren is generated locally using the Web Audio API when the app is open. Background push notifications use the phone/browser notification sound and cannot reliably play a custom generated siren. No Storage bucket or Storage rules deployment is required.
