@@ -105,8 +105,8 @@ async function subscribeContacts() {
     const incoming=[], approved=[];
     for(const item of snap.docs) {
       const data=item.data();
-      const userSnap=await getDoc(doc(db,"users",item.id));
-      const profile=userSnap.exists()?userSnap.data():{};
+      const userSnap = await getDoc(doc(db,"publicProfiles",item.id));
+      const profile = userSnap.exists() ? userSnap.data() : {};
       const row={uid:item.id,...data,...profile};
       if(data.status==="pending" && data.direction==="incoming") incoming.push(row);
       if(data.status==="accepted") approved.push(row);
