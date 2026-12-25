@@ -23,6 +23,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    match /publicProfiles/{uid} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
     match /alerts/{alertId} {
       allow read: if signedIn() &&
         (resource.data.senderUid == request.auth.uid ||
